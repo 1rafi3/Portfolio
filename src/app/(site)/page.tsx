@@ -1,6 +1,12 @@
-import type { Metadata } from "next";
-
-import { SEO } from "@/config/seo";
+import {
+  getEducationsData,
+  getHomepageSectionsData,
+  getProblemSolvingData,
+  getProfileSettingsData,
+  getPublishedProjectsData,
+  getSkillCategoriesData,
+  getSocialLinksData,
+} from "@/db/queries";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { FeaturedProjectsSection } from "@/components/sections/FeaturedProjectsSection";
 import { FeaturedSkillsSection } from "@/components/sections/FeaturedSkillsSection";
@@ -11,23 +17,53 @@ import { ProblemSolvingSection } from "@/components/sections/ProblemSolvingSecti
 import { GitHubActivitySection } from "@/components/sections/GitHubActivitySection";
 import { CTASection } from "@/components/sections/CTASection";
 
-export const metadata: Metadata = {
-  title: "Home",
-  description:
-    "Full-stack developer portfolio of MD Sheik Rafiwol Karim Rafi — Computer Science student passionate about web development, AI, and building modern applications.",
-};
+export default async function HomePage() {
+  const [
+    profile,
+    socialLinks,
+    projects,
+    categories,
+    homepage,
+    problemSolving,
+    educations,
+  ] = await Promise.all([
+    getProfileSettingsData(),
+    getSocialLinksData(),
+    getPublishedProjectsData({ featuredOnly: true }),
+    getSkillCategoriesData(),
+    getHomepageSectionsData(),
+    getProblemSolvingData(),
+    getEducationsData(),
+  ]);
 
-export default function HomePage() {
+  const universityEducation =
+    educations.find((entry) => entry.degree.toLowerCase().includes("bsc")) ??
+    educations.find((entry) => Boolean(entry.cgpa)) ??
+    educations[educations.length - 1];
+  const institutionName =
+    universityEducation?.institution ?? "Metropolitan University";
+  const cgpa = universityEducation?.cgpa ?? "3.92";
+  const activeSocialLinks = socialLinks.filter((link) => link.active !== false);
+  const githubUrl =
+    activeSocialLinks.find(
+      (link) => link.platform.toLowerCase() === "github",
+    )?.url ?? profile.contact.github;
+
   return (
     <>
-      <HeroSection />
-      <FeaturedProjectsSection />
-      <FeaturedSkillsSection />
-      <WhyWorkWithMeSection />
-      <DevelopmentPhilosophySection />
-      <CurrentLearningSection />
-      <ProblemSolvingSection />
-      <GitHubActivitySection />
+      <HeroSection
+        hero={profile.hero}
+        socialLinks={activeSocialLinks}
+        institutionName={institutionName}
+        cgpa={cgpa}
+      />
+      <FeaturedProjectsSection projects={projects} />
+      <FeaturedSkillsSection categories={categories} />
+      <WhyWorkWithMeSection items={homepage.whyWorkWithMe} />
+      <DevelopmentPhilosophySection items={homepage.developmentPhilosophy} />
+      <CurrentLearningSection items={homepage.currentLearning} />
+      <ProblemSolvingSection data={problemSolving} />
+      <GitHubActivitySection githubUrl={githubUrl} />
       <CTASection />
     </>
   );

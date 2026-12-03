@@ -1,6 +1,6 @@
 import { Briefcase } from "lucide-react";
 
-import { experiences } from "@/data/experience";
+import type { IExperience } from "@/types/experience";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { StaggerContainer } from "@/components/shared/StaggerContainer";
@@ -9,10 +9,14 @@ import { TimelineItem } from "@/components/shared/TimelineItem";
 import type { ITimelineEntry } from "@/components/shared/TimelineItem";
 
 function formatDuration(start: string, end: string | "present"): string {
-  return `${start} — ${end === "present" ? "Present" : end}`;
+  return `${start} — ${end.toLowerCase() === "present" ? "Present" : end}`;
 }
 
-export function ExperienceSection() {
+interface IExperienceSectionProps {
+  experiences: IExperience[];
+}
+
+export function ExperienceSection({ experiences }: IExperienceSectionProps) {
   const entries: ITimelineEntry[] = experiences.map((e) => ({
     title: e.role,
     subtitle: e.company,

@@ -1,13 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Download, Terminal } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 
-import { hero } from "@/data/hero";
-import { skillCategories } from "@/data/skills";
-import { SOCIAL_LINKS } from "@/config/social";
+import type { ISocialLink } from "@/types/common";
+import type { IProfileSettingsView } from "@/db/repository";
 import { Button } from "@/components/ui/button";
 import { SocialLink } from "@/components/shared/SocialLink";
 import { HeroBanner } from "@/components/shared/HeroBanner";
@@ -28,15 +26,19 @@ const itemVariants = {
   },
 };
 
-// Extract top techs from skill data for the tech badges
-const TECH_BADGES = [
-  { label: "React · Next.js", short: "Re", colorClass: "from-cyan-600/30 to-cyan-500/10 text-cyan-400 border-cyan-500/30" },
-  { label: "TypeScript", short: "TS", colorClass: "from-blue-600/30 to-blue-500/10 text-blue-400 border-blue-500/30" },
-  { label: "Node · Express", short: "Nd", colorClass: "from-emerald-600/30 to-emerald-500/10 text-emerald-400 border-emerald-500/30" },
-  { label: "MongoDB", short: "Db", colorClass: "from-amber-600/30 to-amber-500/10 text-amber-400 border-amber-500/30" },
-];
+interface IHeroSectionProps {
+  hero: IProfileSettingsView["hero"];
+  socialLinks: ISocialLink[];
+  institutionName: string;
+  cgpa?: string;
+}
 
-export function HeroSection() {
+export function HeroSection({
+  hero,
+  socialLinks,
+  institutionName,
+  cgpa,
+}: IHeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
   const { theme } = useTheme();
   const isLight = theme === "light";
@@ -93,7 +95,7 @@ export function HeroSection() {
               </span>
               <span className="flex items-center gap-1.5">
                 <Terminal className="h-3.5 w-3.5" />
-                Available for new projects &amp; roles
+                {hero.statusBadgeText}
               </span>
             </div>
           </motion.div>
@@ -176,7 +178,7 @@ export function HeroSection() {
             variants={itemVariants}
             className="mt-6 flex justify-center gap-2 lg:justify-start"
           >
-            {SOCIAL_LINKS.filter((s) => s.active !== false).map((social) => (
+            {socialLinks.filter((s) => s.active !== false).map((social) => (
               <SocialLink
                 key={social.platform}
                 href={social.url}
@@ -186,7 +188,7 @@ export function HeroSection() {
             ))}
           </motion.div>
 
-          {/* Tech Stack Badges — inspired by the reel */}
+          {/* Tech Stack Badges */}
           <motion.div
             variants={itemVariants}
             className="mt-8 pt-6 w-full flex flex-wrap items-center gap-2 sm:gap-2.5"
@@ -194,7 +196,7 @@ export function HeroSection() {
               borderTop: `1px solid ${isLight ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.06)"}`,
             }}
           >
-            {TECH_BADGES.map((tech) => (
+            {hero.techBadges.map((tech) => (
               <div
                 key={tech.label}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono transition-all duration-200 hover:scale-[1.03]"
@@ -229,7 +231,16 @@ export function HeroSection() {
           animate={{ opacity: 1, y: 0, rotate: 0 }}
           transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
         >
-          <InteractiveBadge />
+          <InteractiveBadge
+            profile={{
+              name: hero.name,
+              professionalTitle: hero.professionalTitle,
+              status: hero.status,
+              professionalPhoto: hero.professionalPhoto,
+            }}
+            institutionName={institutionName}
+            cgpa={cgpa}
+          />
         </motion.div>
       </div>
     </section>

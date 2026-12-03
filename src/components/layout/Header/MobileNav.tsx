@@ -1,19 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Download, Home, User, Folder, Wrench, GraduationCap, Briefcase, Mail } from "lucide-react";
 
-import { hero } from "@/data/hero";
-import { BRAND } from "@/data/brand";
+import type { IImage } from "@/types/common";
 import { cn, isActiveRoute } from "@/lib/utils";
 
 interface IMobileNavProps {
   open: boolean;
   onClose: () => void;
+  brand: {
+    initial: string;
+  };
+  hero: {
+    name: string;
+    professionalPhoto?: IImage;
+  };
 }
 
 const PRIMARY_LINKS = [
@@ -29,12 +35,16 @@ const SECONDARY_LINKS = [
   { label: "Contact", href: "/contact", icon: Mail },
 ];
 
-export function MobileNav({ open, onClose }: IMobileNavProps) {
+export function MobileNav({ open, onClose, brand, hero }: IMobileNavProps) {
   const pathname = usePathname();
   const [avatarError, setAvatarError] = useState(false);
+  const prevPathnameRef = useRef(pathname);
 
   useEffect(() => {
-    onClose();
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      onClose();
+    }
   }, [pathname, onClose]);
 
   useEffect(() => {
@@ -81,12 +91,13 @@ export function MobileNav({ open, onClose }: IMobileNavProps) {
                       alt={hero.name}
                       width={28}
                       height={28}
+                      sizes="28px"
                       className="h-full w-full object-cover"
                       onError={() => setAvatarError(true)}
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#00E5FF] to-blue-600 font-mono text-xs font-bold text-[#030712]">
-                      {BRAND.initial}
+                      {brand.initial}
                     </div>
                   )}
                 </div>

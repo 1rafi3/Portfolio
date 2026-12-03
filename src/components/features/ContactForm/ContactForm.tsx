@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
@@ -17,6 +17,15 @@ type TStatus = "idle" | "sending" | "success" | "error";
 
 export function ContactForm({ endpoint }: TContactFormProps) {
   const [status, setStatus] = useState<TStatus>("idle");
+  const [serverError, setServerError] = useState<string>(
+    "Something went wrong. Please try again later.",
+  );
+  const [honeypot, setHoneypot] = useState("");
+  const formStartedAtRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    formStartedAtRef.current = Date.now();
+  }, []);
 
   const {
     register,
@@ -29,14 +38,30 @@ export function ContactForm({ endpoint }: TContactFormProps) {
 
   async function onSubmit(data: TContactFormValues) {
     setStatus("sending");
+    setServerError("Something went wrong. Please try again later.");
     try {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          ...data,
+          ...(honeypot ? { website: honeypot } : {}),
+          ...(formStartedAtRef.current ? { formStartedAt: formStartedAtRef.current } : {}),
+        }),
       });
-      if (!res.ok) throw new Error("Failed to send");
+
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { message?: string } | null;
+        if (body?.message) {
+          setServerError(body.message);
+        }
+        setStatus("error");
+        return;
+      }
+
       setStatus("success");
+      setHoneypot("");
+      formStartedAtRef.current = Date.now();
       reset();
     } catch {
       setStatus("error");
@@ -75,8 +100,25 @@ export function ContactForm({ endpoint }: TContactFormProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onSubmit={handleSubmit(onSubmit)}
-          className="rounded-3xl glass-panel border border-white/10 p-7 sm:p-9"
+          className="relative rounded-3xl glass-panel border border-white/10 p-7 sm:p-9"
         >
+          {/* Honeypot field hidden from real users and assistive tech */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+          >
+            <label htmlFor="contact-website">Website</label>
+            <input
+              id="contact-website"
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+            />
+          </div>
+
           <div className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="name">Name</Label>
@@ -126,7 +168,7 @@ export function ContactForm({ endpoint }: TContactFormProps) {
               <Input
                 id="subject"
                 placeholder="What is this about?"
-                autoComplete="subject"
+                autoComplete="off"
                 className="transition-all duration-200 focus-visible:shadow-sm focus-visible:shadow-primary/10"
                 {...register("subject")}
                 aria-invalid={!!errors.subject}
@@ -170,10 +212,11 @@ export function ContactForm({ endpoint }: TContactFormProps) {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
+                  role="alert"
                   className="flex items-center gap-2 overflow-hidden rounded-md bg-destructive/10 p-3 text-sm text-destructive"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" />
-                  Something went wrong. Please try again later.
+                  <span>{serverError}</span>
                 </motion.div>
               )}
             </AnimatePresence>

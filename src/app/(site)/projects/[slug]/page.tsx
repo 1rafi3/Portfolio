@@ -1,40 +1,51 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { SEO } from "@/config/seo";
-import { projects } from "@/data/projects";
+import {
+  getProfileSettingsData,
+  getProjectBySlugData,
+  getPublishedProjectSlugsData,
+} from "@/db/queries";
 import { ProjectDetailSection } from "@/components/sections/ProjectDetailSection";
+import { createPageMetadata } from "@/lib/site-metadata";
 
 interface IProjectPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }));
+  const slugs = await getPublishedProjectSlugsData();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
-}: IProjectPageProps): Promise<Metadata> {
+}: IProjectPageProps) {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+  const [project, profile] = await Promise.all([
+    getProjectBySlugData(slug),
+    getProfileSettingsData(),
+  ]);
 
   if (!project) return {};
 
-  return {
+  return createPageMetadata(profile, {
     title: project.title,
+    pathname: `/projects/${encodeURIComponent(project.slug)}`,
     description: project.shortDescription,
-    openGraph: {
-      title: `${project.title} — ${SEO.openGraph.title}`,
-      description: project.shortDescription,
-    },
-  };
+    openGraphTitle: `${project.title} — ${profile.seo.openGraph.title}`,
+    openGraphDescription: project.shortDescription,
+  });
 }
 
 export default async function ProjectDetailPage({
   params,
 }: IProjectPageProps) {
   const { slug } = await params;
+  const project = await getProjectBySlugData(slug);
 
-  return <ProjectDetailSection slug={slug} />;
+  if (!project) {
+    notFound();
+  }
+
+  return <ProjectDetailSection project={project} />;
 }

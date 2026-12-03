@@ -1,12 +1,17 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/config/site";
 
-export default function robots(): MetadataRoute.Robots {
+import { getProfileSettingsData } from "@/db/queries";
+
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const { site, seo } = await getProfileSettingsData();
+  const baseUrl = site.url.replace(/\/+$/, "");
+
   return {
     rules: {
       userAgent: "*",
       allow: "/",
+      disallow: ["/dashboard", "/login", "/api/"],
     },
-    sitemap: `${SITE.url}/sitemap.xml`,
+    sitemap: seo.robots.sitemap ? `${baseUrl}/sitemap.xml` : undefined,
   };
 }

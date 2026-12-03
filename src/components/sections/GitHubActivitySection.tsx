@@ -1,11 +1,12 @@
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
-import { SOCIAL_LINKS } from "@/config/social";
 import { ArrowUpRight } from "lucide-react";
 
-const GITHUB_LINK = SOCIAL_LINKS.find((s) => s.platform === "GitHub");
+interface IGitHubActivitySectionProps {
+  githubUrl?: string;
+}
 
-export function GitHubActivitySection() {
+export function GitHubActivitySection({ githubUrl }: IGitHubActivitySectionProps) {
   return (
     <ScrollReveal>
       <section className="relative px-4 py-16 lg:py-24 sm:px-6 lg:px-8 overflow-hidden">
@@ -36,7 +37,7 @@ export function GitHubActivitySection() {
               Explore my repositories to inspect my commit history, code structure, and ongoing experiments.
             </p>
             <a
-              href={GITHUB_LINK?.url ?? "https://github.com"}
+              href={githubUrl || "https://github.com"}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-2 inline-flex items-center gap-2 rounded-full px-6 py-2.5 bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/30 text-sm font-semibold transition-all duration-300 hover:bg-[#00E5FF] hover:text-[#030712] hover:shadow-[0_0_25px_rgba(0,229,255,0.4)]"

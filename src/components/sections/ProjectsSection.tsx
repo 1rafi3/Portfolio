@@ -1,10 +1,14 @@
-import { projects } from "@/data/projects";
+import type { IProject } from "@/types/project";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ProjectCard } from "@/components/shared/ProjectCard";
 import { StaggerContainer } from "@/components/shared/StaggerContainer";
 import { StaggerItem } from "@/components/shared/StaggerItem";
 
-export function ProjectsSection() {
+interface IProjectsSectionProps {
+  projects: IProject[];
+}
+
+export function ProjectsSection({ projects }: IProjectsSectionProps) {
   return (
     <section className="relative px-4 py-16 lg:py-24 sm:px-6 lg:px-8 overflow-hidden">
       <div className="relative z-10 mx-auto max-w-6xl">

@@ -1,19 +1,19 @@
-import type { Metadata } from "next";
-
-import { SEO } from "@/config/seo";
+import { getProfileSettingsData, getResumeData } from "@/db/queries";
 import { ResumeSection } from "@/components/sections/ResumeSection";
+import { createPageMetadata } from "@/lib/site-metadata";
 
-export const metadata: Metadata = {
-  title: "Resume",
-  description:
-    "Download the professional resume of MD Sheik Rafiwol Karim Rafi — full-stack developer and Computer Science student.",
-  openGraph: {
-    title: "Resume — " + SEO.openGraph.title,
-    description:
-      "Download the professional resume of MD Sheik Rafiwol Karim Rafi.",
-  },
-};
+export async function generateMetadata() {
+  const profile = await getProfileSettingsData();
+  return createPageMetadata(profile, {
+    title: "Resume",
+    pathname: "/resume",
+    description: `Download the professional resume of ${profile.hero.name} — full-stack developer and Computer Science student.`,
+    openGraphTitle: `Resume — ${profile.seo.openGraph.title}`,
+    openGraphDescription: `Download the professional resume of ${profile.hero.name}.`,
+  });
+}
 
-export default function ResumePage() {
-  return <ResumeSection />;
+export default async function ResumePage() {
+  const resume = await getResumeData();
+  return <ResumeSection resume={resume} />;
 }

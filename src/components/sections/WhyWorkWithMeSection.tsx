@@ -4,11 +4,24 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { StaggerContainer } from "@/components/shared/StaggerContainer";
 import { StaggerItem } from "@/components/shared/StaggerItem";
-import { HOMEPAGE } from "@/data/homepage";
 
 const REASON_ICONS = [Code2, Sparkles, Rocket, Lightbulb] as const;
+const ICON_BY_NAME: Record<string, typeof Lightbulb> = {
+  Code2,
+  Sparkles,
+  Rocket,
+  Lightbulb,
+};
 
-export function WhyWorkWithMeSection() {
+interface IWhyWorkWithMeSectionProps {
+  items: Array<{
+    title: string;
+    description: string;
+    iconName?: string | null;
+  }>;
+}
+
+export function WhyWorkWithMeSection({ items }: IWhyWorkWithMeSectionProps) {
   return (
     <ScrollReveal>
       <section className="relative px-4 py-16 lg:py-24 sm:px-6 lg:px-8 overflow-hidden">
@@ -28,8 +41,11 @@ export function WhyWorkWithMeSection() {
           </SectionHeading>
 
           <StaggerContainer className="mt-14 grid gap-6 sm:grid-cols-2">
-            {HOMEPAGE.whyWorkWithMe.map((reason, i) => {
-              const Icon = REASON_ICONS[i] ?? Lightbulb;
+            {items.map((reason, i) => {
+              const Icon =
+                (reason.iconName ? ICON_BY_NAME[reason.iconName] : undefined) ??
+                REASON_ICONS[i] ??
+                Lightbulb;
               return (
                 <StaggerItem key={reason.title}>
                   <div className="group rounded-2xl glass-panel p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#00E5FF]/40 hover:shadow-[0_20px_40px_rgba(0,0,0,0.4),0_0_20px_rgba(0,229,255,0.12)]">

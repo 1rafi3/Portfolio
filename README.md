@@ -62,6 +62,29 @@ src/
 └── config/              # Site configuration
 ```
 
+## Database, Media & Admin Setup
+
+See [DB.md](./DB.md) and [.env.example](./.env.example) for PostgreSQL migrations (`npm run db:migrate`), content seeding (`npm run db:seed`), JSON backup/restore (`npm run db:export`, `npm run db:import`), Cloudinary media migration (`npm run media:migrate`), and first-owner admin setup (`npm run admin:bootstrap`).
+
+Once signed in via `/login`, manage portfolio content directly from `/dashboard`:
+- `/dashboard/projects` (list, filter, publish/feature toggles, create/edit/delete, media picker)
+- `/dashboard/skills` (categories, skills, ordering, FK-protected category deletion)
+- `/dashboard/education` & `/dashboard/experience` (ordered timeline CRUD)
+- `/dashboard/profile` (Profile identity, availability, photo picker, & About page narrative)
+- `/dashboard/homepage` & `/dashboard/social-links` (homepage cards, social URLs, active state & ordering)
+- `/dashboard/resume` (active CV URL/PDF switcher, highlights, versions & preview)
+- `/dashboard/media` (browse/filter `media_assets`, reference-protected delete/replace, authenticated server-validated Cloudinary uploads when `CLOUDINARY_*` credentials are configured)
+- `/dashboard/messages` (private contact inbox with search, status filters, pagination, read/reply/archive workflow, and confirmed deletion; owner/admin only)
+- `/dashboard/settings` (site identity, SEO/Open Graph defaults, canonical URL, and robots/sitemap settings)
+
+```bash
+# Run unit tests (no database required)
+npm test
+
+# Run PostgreSQL integration tests (requires DATABASE_URL)
+npm run test:db
+```
+
 ## Deployment
 
 Deploy to Vercel with zero configuration:

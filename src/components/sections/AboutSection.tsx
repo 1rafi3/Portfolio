@@ -1,8 +1,17 @@
-import { about } from "@/data/about";
+import type { IAbout } from "@/types/about";
+import { extractYouTubeVideoId } from "@/lib/youtube";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 
-export function AboutSection() {
+interface IAboutSectionProps {
+  about: IAbout;
+}
+
+export function AboutSection({ about }: IAboutSectionProps) {
+  const videoId = about.youtubeVideoUrl
+    ? extractYouTubeVideoId(about.youtubeVideoUrl)
+    : null;
+
   return (
     <ScrollReveal>
       <section className="relative px-4 py-16 lg:py-24 sm:px-6 lg:px-8 overflow-hidden">
@@ -19,6 +28,31 @@ export function AboutSection() {
                 </p>
               ))}
             </div>
+          )}
+
+          {videoId && (
+            <section
+              className="mt-10 rounded-2xl glass-panel p-5 sm:p-7 border border-white/10"
+              aria-labelledby="about-video-heading"
+            >
+              <h3
+                id="about-video-heading"
+                className="mb-4 text-lg font-bold text-foreground"
+              >
+                Video Introduction
+              </h3>
+              <div className="aspect-video overflow-hidden rounded-xl">
+                <iframe
+                  className="h-full w-full"
+                  src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+                  title="Personal introduction video"
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+            </section>
           )}
 
           {about.personality && about.personality.length > 0 && (

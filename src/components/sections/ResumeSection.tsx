@@ -2,13 +2,17 @@
 
 import { Download, FileText, Calendar } from "lucide-react";
 
-import { resume } from "@/data/resume";
+import type { IResume } from "@/types/resume";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { Button } from "@/components/ui/button";
 import { showToast } from "@/components/shared/Toast";
 
-export function ResumeSection() {
+interface IResumeSectionProps {
+  resume: IResume;
+}
+
+export function ResumeSection({ resume }: IResumeSectionProps) {
   function handleDownload(e: React.MouseEvent) {
     if (!resume.available) {
       e.preventDefault();

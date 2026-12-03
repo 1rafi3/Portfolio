@@ -13,4 +13,5 @@ export interface IAbout {
   personality?: string[];
   coreValues?: string[];
   funFacts?: string[];
+  youtubeVideoUrl?: string;
 }
