@@ -1,0 +1,1 @@
+ALTER TABLE "about_content" ADD COLUMN "youtube_video_url" text;

@@ -1,11 +1,15 @@
-import { skillCategories } from "@/data/skills";
+import type { ISkillCategory } from "@/types/skill";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { StaggerContainer } from "@/components/shared/StaggerContainer";
 import { StaggerItem } from "@/components/shared/StaggerItem";
 import { SkillBadge } from "@/components/shared/SkillBadge";
 
-export function FeaturedSkillsSection() {
+interface IFeaturedSkillsSectionProps {
+  categories: ISkillCategory[];
+}
+
+export function FeaturedSkillsSection({ categories }: IFeaturedSkillsSectionProps) {
   return (
     <ScrollReveal>
       <section className="relative px-4 py-16 lg:py-24 sm:px-6 lg:px-8 overflow-hidden">
@@ -24,7 +28,7 @@ export function FeaturedSkillsSection() {
             Featured Skills
           </SectionHeading>
 
-          {skillCategories.map((category) => (
+          {categories.map((category) => (
             <div key={category.categoryName} className="mt-12 first:mt-14">
               <div className="flex items-center gap-3 mb-5">
                 <span

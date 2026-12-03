@@ -3,16 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { notFound } from "next/navigation";
 import { ArrowLeft, FolderCode, Lightbulb, Target, Sparkles, ListChecks } from "lucide-react";
 
-import { projects } from "@/data/projects";
 import type { IProject } from "@/types/project";
 import { Badge } from "@/components/ui/badge";
 import { ProjectActions } from "@/components/shared/ProjectActions";
 
 interface IProjectDetailSectionProps {
-  slug: string;
+  project: IProject;
 }
 
 function DetailBlock({
@@ -46,14 +44,9 @@ function DetailBlock({
   );
 }
 
-export function ProjectDetailSection({ slug }: IProjectDetailSectionProps) {
+export function ProjectDetailSection({ project }: IProjectDetailSectionProps) {
   const [heroError, setHeroError] = useState(false);
   const [galleryErrors, setGalleryErrors] = useState<Record<number, boolean>>({});
-  const project: IProject | undefined = projects.find((p) => p.slug === slug);
-
-  if (!project) {
-    notFound();
-  }
 
   return (
     <article className="px-4 py-10 lg:py-16 sm:px-6 lg:px-8">
@@ -73,6 +66,7 @@ export function ProjectDetailSection({ slug }: IProjectDetailSectionProps) {
               alt={project.heroImage.alt}
               width={project.heroImage.width}
               height={project.heroImage.height}
+              sizes="(max-width: 1024px) 100vw, 896px"
               className="h-full w-full object-cover"
               priority
               onError={() => setHeroError(true)}
@@ -181,6 +175,7 @@ export function ProjectDetailSection({ slug }: IProjectDetailSectionProps) {
                         alt={img.alt}
                         width={img.width}
                         height={img.height}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
                         className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                         onError={() => setGalleryErrors((prev) => ({ ...prev, [i]: true }))}
                       />

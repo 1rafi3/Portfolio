@@ -2,9 +2,16 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { StaggerContainer } from "@/components/shared/StaggerContainer";
 import { StaggerItem } from "@/components/shared/StaggerItem";
-import { HOMEPAGE } from "@/data/homepage";
 
-export function DevelopmentPhilosophySection() {
+interface IDevelopmentPhilosophySectionProps {
+  items: Array<{
+    number: string;
+    title: string;
+    description: string;
+  }>;
+}
+
+export function DevelopmentPhilosophySection({ items }: IDevelopmentPhilosophySectionProps) {
   return (
     <ScrollReveal>
       <section className="relative px-4 py-16 lg:py-24 sm:px-6 lg:px-8 overflow-hidden">
@@ -24,7 +31,7 @@ export function DevelopmentPhilosophySection() {
           </SectionHeading>
 
           <StaggerContainer className="mt-14 grid gap-6 sm:grid-cols-2">
-            {HOMEPAGE.developmentPhilosophy.map((principle) => (
+            {items.map((principle) => (
               <StaggerItem key={principle.number}>
                 <div className="group rounded-2xl glass-panel p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#00E5FF]/40 hover:shadow-[0_20px_40px_rgba(0,0,0,0.4),0_0_20px_rgba(0,229,255,0.12)]">
                   <span className="text-3xl sm:text-4xl font-mono font-extrabold tracking-tight text-[#00E5FF]/25 transition-colors duration-300 group-hover:text-[#00E5FF]/60">

@@ -5,11 +5,26 @@ import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform, animate } from "framer-motion";
 import { Sparkles, Radio } from "lucide-react";
 
-import { hero } from "@/data/hero";
-import { education } from "@/data/education";
+import type { IImage } from "@/types/common";
+import type { Status } from "@/types/hero";
 import { useTheme } from "@/components/layout/ThemeProvider";
 
-export function InteractiveBadge() {
+export interface IInteractiveBadgeProps {
+  profile: {
+    name: string;
+    professionalTitle: string;
+    status: Status;
+    professionalPhoto?: IImage;
+  };
+  institutionName: string;
+  cgpa?: string;
+}
+
+export function InteractiveBadge({
+  profile,
+  institutionName,
+  cgpa = "3.92",
+}: IInteractiveBadgeProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -73,16 +88,13 @@ export function InteractiveBadge() {
     setIsHovered(false);
   };
 
-  const initials = hero.name
+  const initials = profile.name
     .split(" ")
     .map((n) => n[0])
     .join("")
     .slice(0, 2);
 
-  // Education info
-  const uni = education.find((e) => e.degree.toLowerCase().includes("bsc"));
-  const uniName = uni?.institution ?? "Metropolitan University";
-  const cgpa = uni?.cgpa ?? "3.92";
+  const uniName = institutionName || "Metropolitan University";
 
   return (
     <div
@@ -269,12 +281,13 @@ export function InteractiveBadge() {
             <span className="absolute -bottom-0.5 -right-0.5 text-zinc-300 font-mono text-xs">┘</span>
 
             <div className="relative w-full h-38 sm:h-42 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 shadow-inner group-hover:shadow-md transition-shadow">
-              {hero.professionalPhoto && !imgError ? (
+              {profile.professionalPhoto && !imgError ? (
                 <Image
-                  src={hero.professionalPhoto.src}
-                  alt={hero.professionalPhoto.alt}
-                  width={hero.professionalPhoto.width}
-                  height={hero.professionalPhoto.height}
+                  src={profile.professionalPhoto.src}
+                  alt={profile.professionalPhoto.alt}
+                  width={profile.professionalPhoto.width}
+                  height={profile.professionalPhoto.height}
+                  sizes="(max-width: 640px) 320px, 335px"
                   className="h-full w-full object-cover object-[center_80%] transition-transform duration-700 group-hover:scale-105"
                   priority
                   onError={() => setImgError(true)}
@@ -297,10 +310,10 @@ export function InteractiveBadge() {
               className="text-[10px] font-mono uppercase tracking-widest font-bold"
               style={{ color: "#0891b2" }}
             >
-              {hero.professionalTitle}
+              {profile.professionalTitle}
             </div>
             <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-zinc-900 mt-0.5 leading-snug">
-              {hero.name}
+              {profile.name}
             </h3>
 
             <p className="text-[11px] text-zinc-500 mt-0.5 font-medium leading-tight">
@@ -318,7 +331,7 @@ export function InteractiveBadge() {
               <div>
                 <span className="text-zinc-400">STATUS:</span>{" "}
                 <span className="font-semibold text-zinc-700">
-                  {hero.status === "open" ? "Available" : "Busy"}
+                  {profile.status === "open" ? "Available" : "Busy"}
                 </span>
               </div>
               <div className="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-semibold text-[8px]">

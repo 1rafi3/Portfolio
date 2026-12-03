@@ -1,0 +1,43 @@
+export const PROFILE_SAMPLE = {
+  brandName: "MD Sheik Rafiwol Karim Rafi",
+  brandShortName: "Rafi",
+  brandInitial: "R",
+  brandTagline: "Crafting modern full-stack web experiences.",
+  heroName: "MD Sheik Rafiwol Karim Rafi",
+  professionalTitle: "Full-Stack Developer",
+  shortIntroduction: "Full-stack developer building modern Next.js applications.",
+  professionalSummary: "CS student focused on clean architecture and AI engineering.",
+  status: "open" as const,
+  availability: "immediate" as const,
+  statusBadgeText: "Available for new roles",
+  professionalPhoto: {
+    src: "https://res.cloudinary.com/demo/image/upload/v1/portfolio/profile/avatar.webp",
+    alt: "Profile portrait",
+    width: 400,
+    height: 400,
+    publicId: "portfolio/profile/avatar",
+  },
+  ctaButtons: [
+    { label: "View Projects", href: "/projects", variant: "primary" as const },
+  ],
+  heroTechBadges: [{ label: "TypeScript", short: "TS" }],
+  contactEmail: "rwolkorimrafi@gmail.com",
+  contactLocation: "Bangladesh",
+  contactResponseTime: "Within 24 hours",
+  contactFormEnabled: true,
+  footerCopyright: "© 2026 Rafi",
+  footerShowSocialLinks: true,
+  footerShowNavigation: true,
+  footerStatusLabel: "Building & Exploring",
+};
+
+export const ABOUT_SAMPLE = {
+  biography: ["Passionate software developer and computer science student."],
+  programmingJourney: ["Started with C, then adopted TypeScript and Next.js."],
+  careerGoals: ["Architect resilient cloud-native web applications."],
+  interests: ["Web Development", "Distributed Systems"],
+  hobbies: [{ name: "Photography", description: "Street photography" }],
+  personality: ["Detail-oriented"],
+  coreValues: ["Simplicity"],
+  funFacts: ["Solved 400+ algorithmic problems"],
+};

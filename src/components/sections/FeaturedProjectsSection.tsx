@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-import { projects } from "@/data/projects";
+import type { IProject } from "@/types/project";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { StaggerContainer } from "@/components/shared/StaggerContainer";
@@ -12,7 +12,11 @@ import { StaggerItem } from "@/components/shared/StaggerItem";
 import { ProjectCard } from "@/components/shared/ProjectCard";
 import { Button } from "@/components/ui/button";
 
-export function FeaturedProjectsSection() {
+interface IFeaturedProjectsSectionProps {
+  projects: IProject[];
+}
+
+export function FeaturedProjectsSection({ projects }: IFeaturedProjectsSectionProps) {
   const featured = projects.filter((p) => p.featured).slice(0, 3);
   const showButton = true;
 
@@ -25,7 +29,8 @@ export function FeaturedProjectsSection() {
         <div
           className="absolute inset-x-0 top-0 h-[480px] pointer-events-none"
           style={{
-            background: "radial-gradient(ellipse 80% 50% at 50% 0%, color-mix(in srgb, var(--cyan-accent) 6%, transparent) 0%, color-mix(in srgb, var(--cyan-accent) 1.5%, transparent) 45%, transparent 100%)",
+            background:
+              "radial-gradient(ellipse 80% 50% at 50% 0%, color-mix(in srgb, var(--cyan-accent) 6%, transparent) 0%, color-mix(in srgb, var(--cyan-accent) 1.5%, transparent) 45%, transparent 100%)",
           }}
         />
 

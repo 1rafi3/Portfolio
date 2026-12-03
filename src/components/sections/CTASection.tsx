@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { VenomButton } from "@/components/ui/VenomButton";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 
 export function CTASection() {
@@ -30,16 +29,11 @@ export function CTASection() {
             Whether you have a full-stack project, role opening, or innovative AI product idea — let&apos;s collaborate and bring it to life.
           </p>
 
-          {/* Organic, free-floating WebGL2 Venom Symbiote button */}
-          <div className="mt-8 w-full max-w-[560px] h-[190px] sm:h-[220px] flex items-center justify-center relative">
-            <VenomButton
-              text="let's collaborate"
-              link="/contact"
-              buttonHeight={58}
-              sidePadding={36}
-              customCursor={true}
-              quality="high"
-            />
+          {/* Pure CSS metallic primary CTA */}
+          <div className="mt-9 mb-2 flex items-center justify-center">
+            <Link href="/contact" className="cta-metallic-btn">
+              <span className="relative z-10">let&apos;s collaborate</span>
+            </Link>
           </div>
 
           {/* Clean secondary action */}

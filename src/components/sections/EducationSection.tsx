@@ -1,4 +1,4 @@
-import { education } from "@/data/education";
+import type { IEducation } from "@/types/education";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { StaggerContainer } from "@/components/shared/StaggerContainer";
@@ -7,10 +7,14 @@ import { TimelineItem } from "@/components/shared/TimelineItem";
 import type { ITimelineEntry } from "@/components/shared/TimelineItem";
 
 function formatDuration(start: string, end: string | "present"): string {
-  return `${start} — ${end === "Present" ? "Present" : end}`;
+  return `${start} — ${end.toLowerCase() === "present" ? "Present" : end}`;
 }
 
-export function EducationSection() {
+interface IEducationSectionProps {
+  education: IEducation[];
+}
+
+export function EducationSection({ education }: IEducationSectionProps) {
   const entries: ITimelineEntry[] = education.map((e) => ({
     title: e.degree,
     subtitle: e.institution,

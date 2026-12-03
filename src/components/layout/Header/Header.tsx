@@ -1,18 +1,27 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, ChevronDown, Download, GraduationCap, Briefcase, Mail } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { hero } from "@/data/hero";
-import { BRAND } from "@/data/brand";
-import { SITE } from "@/config/site";
+import type { IImage } from "@/types/common";
 import { MobileNav } from "./MobileNav";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { cn, isActiveRoute } from "@/lib/utils";
+
+interface IHeaderProps {
+  brand: {
+    shortName: string;
+    initial: string;
+  };
+  hero: {
+    name: string;
+    professionalPhoto?: IImage;
+  };
+}
 
 const PRIMARY_LINKS = [
   { label: "Home", href: "/" },
@@ -27,13 +36,14 @@ const SECONDARY_LINKS = [
   { label: "Contact", href: "/contact", icon: Mail },
 ];
 
-export function Header() {
+export function Header({ brand, hero }: IHeaderProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -88,18 +98,19 @@ export function Header() {
                 alt={hero.name}
                 width={36}
                 height={36}
+                sizes="36px"
                 className="h-full w-full object-cover"
                 onError={() => setAvatarError(true)}
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#00E5FF] to-blue-600 text-xs font-mono font-bold text-[#030712]">
-                {BRAND.initial}
+                {brand.initial}
               </div>
             )}
           </div>
 
           <span className="font-extrabold text-white light:text-slate-900 text-sm sm:text-base">
-            {BRAND.shortName}
+            {brand.shortName}
           </span>
           <span className="text-[#00E5FF] font-mono text-[10px] sm:text-xs px-1.5 py-0.5 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/10 light:text-cyan-600 light:border-cyan-500/30 light:bg-cyan-50">
             Dev
@@ -220,7 +231,12 @@ export function Header() {
         </div>
       </motion.nav>
 
-      <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <MobileNav
+        open={mobileOpen}
+        onClose={closeMobile}
+        brand={{ initial: brand.initial }}
+        hero={hero}
+      />
     </header>
   );
 }

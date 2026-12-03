@@ -4,11 +4,24 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { StaggerContainer } from "@/components/shared/StaggerContainer";
 import { StaggerItem } from "@/components/shared/StaggerItem";
-import { HOMEPAGE } from "@/data/homepage";
 
 const FOCUS_ICONS = [Brain, Database, Globe, BookOpen] as const;
+const ICON_BY_NAME: Record<string, typeof BookOpen> = {
+  Brain,
+  Database,
+  Globe,
+  BookOpen,
+};
 
-export function CurrentLearningSection() {
+interface ICurrentLearningSectionProps {
+  items: Array<{
+    title: string;
+    description: string;
+    iconName?: string | null;
+  }>;
+}
+
+export function CurrentLearningSection({ items }: ICurrentLearningSectionProps) {
   return (
     <ScrollReveal>
       <section className="relative px-4 py-16 lg:py-24 sm:px-6 lg:px-8 overflow-hidden">
@@ -28,8 +41,11 @@ export function CurrentLearningSection() {
           </SectionHeading>
 
           <StaggerContainer className="mt-14 grid gap-6 sm:grid-cols-2">
-            {HOMEPAGE.currentLearning.map((item, i) => {
-              const Icon = FOCUS_ICONS[i] ?? BookOpen;
+            {items.map((item, i) => {
+              const Icon =
+                (item.iconName ? ICON_BY_NAME[item.iconName] : undefined) ??
+                FOCUS_ICONS[i] ??
+                BookOpen;
               return (
                 <StaggerItem key={item.title}>
                   <div className="group flex items-start gap-5 rounded-2xl glass-panel p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#00E5FF]/40 hover:shadow-[0_20px_40px_rgba(0,0,0,0.4),0_0_20px_rgba(0,229,255,0.12)]">

@@ -1,13 +1,18 @@
 import { Mail, MapPin, MessageSquare } from "lucide-react";
 
-import { contact } from "@/data/contact";
-import { SOCIAL_LINKS } from "@/config/social";
+import type { ISocialLink } from "@/types/common";
+import type { IContact } from "@/types/contact";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { SocialLink } from "@/components/shared/SocialLink";
 import { ContactForm } from "@/components/features/ContactForm";
 
-export function ContactSection() {
+interface IContactSectionProps {
+  contact: IContact;
+  socialLinks: ISocialLink[];
+}
+
+export function ContactSection({ contact, socialLinks }: IContactSectionProps) {
   return (
     <ScrollReveal>
       <section className="relative px-4 py-16 lg:py-24 sm:px-6 lg:px-8 overflow-hidden">
@@ -76,16 +81,16 @@ export function ContactSection() {
                   Direct Profiles
                 </p>
                 <div className="flex gap-2.5">
-                  {SOCIAL_LINKS.filter((s) => s.active !== false).map(
-                    (social) => (
+                  {socialLinks
+                    .filter((s) => s.active !== false)
+                    .map((social) => (
                       <SocialLink
                         key={social.platform}
                         href={social.url}
                         label={social.label}
                         icon={social.icon}
                       />
-                    ),
-                  )}
+                    ))}
                 </div>
               </div>
             </div>

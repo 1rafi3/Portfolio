@@ -4,11 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Code2, BriefcaseBusiness, Mail, ArrowUpRight, Terminal } from "lucide-react";
 
-import { BRAND } from "@/data/brand";
-import { SOCIAL_LINKS } from "@/config/social";
-import { FOOTER } from "@/config/footer";
+import type { ISocialLink } from "@/types/common";
 import { cn, isActiveRoute } from "@/lib/utils";
 import { useTheme } from "@/components/layout/ThemeProvider";
+
+interface IFooterProps {
+  brand: {
+    shortName: string;
+    initial: string;
+    tagline: string;
+  };
+  footer: {
+    copyright: string;
+    showSocialLinks: boolean;
+    showNavigation: boolean;
+    statusLabel: string;
+  };
+  socialLinks: ISocialLink[];
+}
 
 const NAV_COL = [
   { label: "Home",     href: "/" },
@@ -30,7 +43,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   mail:     Mail,
 };
 
-export function Footer() {
+export function Footer({ brand, footer, socialLinks }: IFooterProps) {
   const pathname  = usePathname();
   const { theme } = useTheme();
   const isLight   = theme === "light";
@@ -117,9 +130,9 @@ export function Footer() {
                   boxShadow: isLight ? "0 1px 4px rgba(0,0,0,0.1)" : `0 0 10px rgba(0,229,255,0.4)`,
                 }}
               >
-                {BRAND.initial}
+                {brand.initial}
               </div>
-              <span className="font-extrabold" style={{ color: tok.brandText }}>{BRAND.shortName}</span>
+              <span className="font-extrabold" style={{ color: tok.brandText }}>{brand.shortName}</span>
               <span
                 className="font-mono text-xs px-2 py-0.5 rounded-full"
                 style={{
@@ -133,7 +146,7 @@ export function Footer() {
             </Link>
 
             <p className="text-sm leading-relaxed max-w-xs" style={{ color: tok.muted }}>
-              {BRAND.tagline}
+              {brand.tagline}
             </p>
 
             <div
@@ -146,122 +159,128 @@ export function Footer() {
             >
               <Terminal className="h-3 w-3" style={{ color: tok.cyan }} />
               <span style={{ color: tok.subtle }}>Status:</span>
-              <span className="font-semibold" style={{ color: tok.cyan }}>Building &amp; Exploring</span>
+              <span className="font-semibold" style={{ color: tok.cyan }}>{footer.statusLabel}</span>
             </div>
           </div>
 
           {/* ── Column 2: Navigation ── */}
-          <div>
-            <h3
-              className="text-xs font-mono font-semibold uppercase tracking-wider mb-4"
-              style={{ color: tok.cyan }}
-            >
-              Navigation
-            </h3>
-            <ul className="space-y-2.5">
-              {NAV_COL.map((item) => {
-                const active = isActiveRoute(pathname, item.href);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className={cn("group inline-flex items-center gap-1.5 text-sm transition-all duration-200 ease-out hover:translate-x-1")}
-                      style={{
-                        color: active ? tok.cyanActive : tok.linkDefault,
-                        fontWeight: active ? 600 : 400,
-                        filter: active ? tok.activeShadow : "none",
-                      }}
-                    >
-                      {linkDot}
-                      <span>{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          {footer.showNavigation && (
+            <div>
+              <h3
+                className="text-xs font-mono font-semibold uppercase tracking-wider mb-4"
+                style={{ color: tok.cyan }}
+              >
+                Navigation
+              </h3>
+              <ul className="space-y-2.5">
+                {NAV_COL.map((item) => {
+                  const active = isActiveRoute(pathname, item.href);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className={cn("group inline-flex items-center gap-1.5 text-sm transition-all duration-200 ease-out hover:translate-x-1")}
+                        style={{
+                          color: active ? tok.cyanActive : tok.linkDefault,
+                          fontWeight: active ? 600 : 400,
+                          filter: active ? tok.activeShadow : "none",
+                        }}
+                      >
+                        {linkDot}
+                        <span>{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
 
           {/* ── Column 3: Resources ── */}
-          <div>
-            <h3
-              className="text-xs font-mono font-semibold uppercase tracking-wider mb-4"
-              style={{ color: tok.cyan }}
-            >
-              Resources
-            </h3>
-            <ul className="space-y-2.5">
-              {RESOURCE_COL.map((item) => {
-                const active = isActiveRoute(pathname, item.href);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className={cn("group inline-flex items-center gap-1.5 text-sm transition-all duration-200 ease-out hover:translate-x-1")}
-                      style={{
-                        color: active ? tok.cyanActive : tok.linkDefault,
-                        fontWeight: active ? 600 : 400,
-                        filter: active ? tok.activeShadow : "none",
-                      }}
-                    >
-                      {linkDot}
-                      <span>{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          {footer.showNavigation && (
+            <div>
+              <h3
+                className="text-xs font-mono font-semibold uppercase tracking-wider mb-4"
+                style={{ color: tok.cyan }}
+              >
+                Resources
+              </h3>
+              <ul className="space-y-2.5">
+                {RESOURCE_COL.map((item) => {
+                  const active = isActiveRoute(pathname, item.href);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className={cn("group inline-flex items-center gap-1.5 text-sm transition-all duration-200 ease-out hover:translate-x-1")}
+                        style={{
+                          color: active ? tok.cyanActive : tok.linkDefault,
+                          fontWeight: active ? 600 : 400,
+                          filter: active ? tok.activeShadow : "none",
+                        }}
+                      >
+                        {linkDot}
+                        <span>{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
 
           {/* ── Column 4: Connect ── */}
-          <div>
-            <h3
-              className="text-xs font-mono font-semibold uppercase tracking-wider mb-4"
-              style={{ color: tok.cyan }}
-            >
-              Connect
-            </h3>
-            <div className="flex flex-col gap-2.5">
-              {SOCIAL_LINKS.filter((s) => s.active !== false).map((social) => {
-                const Icon = ICON_MAP[social.icon] ?? ArrowUpRight;
-                return (
-                  <a
-                    key={social.platform}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={social.label}
-                    className="group inline-flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-all duration-200"
-                    style={{
-                      color: tok.text,
-                      backgroundColor: tok.cardBg,
-                      border: `1px solid ${tok.cardBorder}`,
-                      boxShadow: isLight ? "0 1px 3px rgba(0,0,0,0.04)" : "none",
-                    }}
-                    onMouseEnter={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.backgroundColor = tok.cardHoverBg;
-                      el.style.borderColor = tok.cardHoverBorder;
-                      el.style.color = tok.cyan;
-                    }}
-                    onMouseLeave={(e) => {
-                      const el = e.currentTarget as HTMLElement;
-                      el.style.backgroundColor = tok.cardBg;
-                      el.style.borderColor = tok.cardBorder;
-                      el.style.color = tok.text;
-                    }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span style={{ color: tok.iconMuted }} className="transition-colors">
-                        <Icon className="h-3.5 w-3.5" />
-                      </span>
-                      <span>{social.platform}</span>
-                    </div>
-                    <ArrowUpRight className="h-3.5 w-3.5 opacity-40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
-                  </a>
-                );
-              })}
+          {footer.showSocialLinks && (
+            <div>
+              <h3
+                className="text-xs font-mono font-semibold uppercase tracking-wider mb-4"
+                style={{ color: tok.cyan }}
+              >
+                Connect
+              </h3>
+              <div className="flex flex-col gap-2.5">
+                {socialLinks.filter((s) => s.active !== false).map((social) => {
+                  const Icon = ICON_MAP[social.icon] ?? ArrowUpRight;
+                  return (
+                    <a
+                      key={social.platform}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.label}
+                      className="group inline-flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-all duration-200"
+                      style={{
+                        color: tok.text,
+                        backgroundColor: tok.cardBg,
+                        border: `1px solid ${tok.cardBorder}`,
+                        boxShadow: isLight ? "0 1px 3px rgba(0,0,0,0.04)" : "none",
+                      }}
+                      onMouseEnter={(e) => {
+                        const el = e.currentTarget as HTMLElement;
+                        el.style.backgroundColor = tok.cardHoverBg;
+                        el.style.borderColor = tok.cardHoverBorder;
+                        el.style.color = tok.cyan;
+                      }}
+                      onMouseLeave={(e) => {
+                        const el = e.currentTarget as HTMLElement;
+                        el.style.backgroundColor = tok.cardBg;
+                        el.style.borderColor = tok.cardBorder;
+                        el.style.color = tok.text;
+                      }}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span style={{ color: tok.iconMuted }} className="transition-colors">
+                          <Icon className="h-3.5 w-3.5" />
+                        </span>
+                        <span>{social.platform}</span>
+                      </div>
+                      <ArrowUpRight className="h-3.5 w-3.5 opacity-40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                    </a>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* ─── Bottom bar ─── */}
@@ -269,7 +288,7 @@ export function Footer() {
           className="pt-8 flex flex-col items-center justify-between gap-4 text-xs sm:flex-row"
           style={{ color: tok.copyright }}
         >
-          <p>{FOOTER.copyright}</p>
+          <p>{footer.copyright}</p>
           <div className="flex items-center gap-1.5 font-mono text-[11px]">
             <span style={{ color: tok.subtle }}>Built with</span>
             <span className="font-semibold" style={{ color: tok.builtWithCyan }}>Next.js</span>

@@ -1,19 +1,23 @@
-import type { Metadata } from "next";
-
-import { SEO } from "@/config/seo";
+import { getProfileSettingsData, getSocialLinksData } from "@/db/queries";
 import { ContactSection } from "@/components/sections/ContactSection";
+import { createPageMetadata } from "@/lib/site-metadata";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Get in touch with MD Sheik Rafiwol Karim Rafi — send a message via the contact form or connect on LinkedIn and GitHub.",
-  openGraph: {
-    title: "Contact — " + SEO.openGraph.title,
-    description:
-      "Get in touch with MD Sheik Rafiwol Karim Rafi via email, LinkedIn, or GitHub.",
-  },
-};
+export async function generateMetadata() {
+  const profile = await getProfileSettingsData();
+  return createPageMetadata(profile, {
+    title: "Contact",
+    pathname: "/contact",
+    description: `Get in touch with ${profile.hero.name} — send a message via the contact form or connect on LinkedIn and GitHub.`,
+    openGraphTitle: `Contact — ${profile.seo.openGraph.title}`,
+    openGraphDescription: `Get in touch with ${profile.hero.name} via email, LinkedIn, or GitHub.`,
+  });
+}
 
-export default function ContactPage() {
-  return <ContactSection />;
+export default async function ContactPage() {
+  const [profile, socialLinks] = await Promise.all([
+    getProfileSettingsData(),
+    getSocialLinksData(),
+  ]);
+  const activeSocialLinks = socialLinks.filter((link) => link.active !== false);
+  return <ContactSection contact={profile.contact} socialLinks={activeSocialLinks} />;
 }
